@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EQU3_14 — Risolvere equazioni</title>
+
+<script type="application/json" id="meta">
+{
+  "id": "equ3_14",
+  "titolo": "Risolvere equazioni",
+  "tipo": "incognita",
+  "consegna_label": "Risolvi l'equazione",
+  "consegna_tex": "\\frac{\\left(2x+1\\right)^2}{8}-\\frac{x\\left(x+1\\right)}{2}=\\frac{x+3}{8}-\\frac{x+2}{8}",
+  "consegna_sympy": "soluzioni((2*x+1)**2/8-x*(x+1)/2, (x+3)/8-(x+2)/8)",
+  "risultato_tex": "\\text{indeterminata}",
+  "risultato_sympy": "Interval(-oo, oo)",
+  "righe_sympy": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ]
+}
+</script>
+
+<!-- Output SVG, non CHTML: glifi vettoriali, allineamento identico su ogni
+     dispositivo, nessun rischio di webfont non caricato dentro un iframe.
+     Ogni formula e' scritta con \displaystyle: senza, MathJax rende le frazioni
+     in textstyle e le parentesi non abbracciano la frazione. -->
+<script>
+MathJax = {
+  loader: { load: ['[tex]/cancel'] },
+  tex: {
+    packages: { '[+]': ['cancel'] },
+    inlineMath: [['$','$']],
+    displayMath: [['$$','$$']],
+    processEscapes: true
+  },
+  svg: { fontCache: 'global', scale: 1.06, exFactor: .5 },
+  options: { enableMenu: false }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-svg.js"></script>
+
+<style>
+:root{
+  --ink:#0f172a; --body:#334155; --muted:#475569; --faint:#94a3b8;
+  --line:#e2e8f0; --paper:#f8fafc;
+  --blu:#12519e; --blubg:#e8f1fb; --blubd:#a8c9ea;
+  --amb:#b45309; --ambbg:#fffbeb; --ambbd:#fcd34d; --sol:#fef08a;
+  --teo:#14532d; --teobg:#f0fdf4; --teobd:#86efac;
+  /* errori nel grigio-azzurro di OH #aabfd5 (come i ▲ della dashboard), mai in rosso */
+  --err:#36516d; --errbg:#f5f7fa; --errbd:#aabfd5;
+  --ko:#36516d;  --kobg:#e4eaf2;  --kobd:#aabfd5;
+  --ok:#15803d;  --okbg:#dcfce7;  --okbd:#22c55e;
+  --sxbg:#ffffff;
+}
+*{box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:var(--paper);color:var(--body);line-height:1.5;
+  margin:0;padding:20px 14px 60px;max-width:900px;margin-inline:auto;font-size:16px;
+}
+mjx-container{outline:none}
+mjx-container[display]{margin:0!important}
+
+/* formule scorrevoli, con sfumatura ai bordi quando escono dallo schermo */
+.sx{
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+  background-image:
+    linear-gradient(to right,var(--sxbg),var(--sxbg)),
+    linear-gradient(to left,var(--sxbg),var(--sxbg)),
+    linear-gradient(to right,rgba(15,23,42,.16),rgba(15,23,42,0)),
+    linear-gradient(to left,rgba(15,23,42,.16),rgba(15,23,42,0));
+  background-position:left center,right center,left center,right center;
+  background-repeat:no-repeat;
+  background-size:22px 100%,22px 100%,13px 100%,13px 100%;
+  background-attachment:local,local,scroll,scroll;
+}
+
+/* ---------------- CONSEGNA ---------------- */
+.consegna{background:var(--blubg);border:2px solid var(--blubd);border-radius:12px;
+  padding:12px 16px;color:#0d47a1;--sxbg:var(--blubg)}
+.consegna .t{font-weight:700;font-size:.9rem}
+.consegna .m{text-align:center;margin-top:4px;padding:4px 0}
+
+/* ---------------- CATENA ---------------- */
+.catena{background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px 10px;margin-top:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.catena>.k{font-weight:800;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.catena>.sub{font-size:.85rem;color:var(--faint);margin:2px 0 8px}
+
+.riga{border-top:1px dotted var(--line)}
+.riga:first-of-type{border-top:none}
+.riga>summary,.riga>.fissa{
+  display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;
+  padding:11px 0;
+}
+.riga>summary{list-style:none;cursor:pointer}
+.riga>summary::-webkit-details-marker{display:none}
+.riga>summary:hover .f,.riga>summary:focus-visible .f{background-color:#f8fafc}
+
+.n{font-size:.72rem;font-weight:800;color:var(--faint);text-align:center;
+  background:#f1f5f9;border-radius:6px;padding:4px 0;align-self:start;margin-top:4px}
+.cont{min-width:0}
+.nota{font-size:.8rem;color:var(--muted);margin-bottom:1px}
+.f{padding:3px 0;border-radius:6px;color:var(--blu)}
+.riga.res>summary .f,.riga.res>.fissa .f{color:var(--ink)}
+/* solo la formula della riga, mai quelle dentro il pannello della tendina */
+.riga.res>summary .f mjx-container,
+.riga.res>.fissa .f mjx-container{background:var(--sol);padding:4px 12px;border-radius:6px}
+
+/* linguetta della tendina */
+.tab{display:inline-flex;align-items:center;gap:5px;align-self:start;margin-top:5px;
+  font-size:.72rem;font-weight:700;letter-spacing:.02em;color:var(--muted);
+  background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;
+  white-space:nowrap}
+.tab .chev{display:inline-block;font-size:.6rem;transition:transform .18s}
+.riga[open]>summary .tab{background:var(--ink);border-color:var(--ink);color:#fff}
+.riga[open]>summary .tab .chev{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.tab .chev{transition:none}}
+
+/* pannello aperto */
+.pannello{padding:2px 0 16px 36px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.mossa{font-size:.9rem;margin:0}
+
+.teoria{background:var(--teobg);border:1.5px solid var(--teobd);border-radius:10px;
+  padding:10px 14px;color:var(--teo);--sxbg:var(--teobg)}
+.teoria .nome{font-weight:800;font-size:.88rem;margin-bottom:2px}
+.teoria .frase{font-size:.87rem;line-height:1.45}
+.teoria .f{text-align:center;margin:8px 0 3px;background:rgba(255,255,255,.75);
+  border-radius:6px;padding:6px 8px;color:var(--teo);--sxbg:#f4fdf6}
+.teoria .ex{font-size:.78rem;opacity:.9;text-align:center;overflow-x:auto;overflow-y:hidden}
+
+.errore{background:var(--errbg);border:1.5px solid var(--errbd);border-radius:10px;padding:11px 14px}
+.errore .k{font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--err);margin-bottom:5px}
+.errore .nome{font-weight:700;font-size:.9rem;color:var(--err);margin-bottom:8px}
+.compare{display:flex;flex-flow:row-reverse wrap-reverse;align-items:stretch;row-gap:6px}
+.compare .card{flex:1 1 0;max-width:100%}
+.compare .card.ok{order:1}
+.compare .arrow{order:2;flex:0 0 34px}
+.compare .card.ko{order:3}
+.card{border:2px solid;border-radius:10px;padding:8px 12px;text-align:center}
+.card .tag{font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+.card .f{padding:2px 0;color:inherit}
+.card.ko{background:var(--kobg);border-color:var(--kobd);color:var(--ko);--sxbg:var(--kobg)}
+.card.ok{background:var(--okbg);border-color:var(--okbd);color:var(--ok);--sxbg:var(--okbg)}
+.arrow{display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--faint);font-weight:800}
+.why-txt{font-size:.82rem;color:#3b5977;margin-top:6px;text-align:center}
+
+/* fermata di controllo */
+.check{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;
+  background:var(--ambbg);border:1.5px dashed var(--ambbd);border-radius:10px;
+  padding:8px 14px;margin:8px 0;font-size:.85rem;color:var(--amb);--sxbg:var(--ambbg)}
+.check b{font-weight:800}
+.check .v{color:var(--ink)}
+
+/* dicitura in fondo alla pagina, sotto la catena */
+.dicitura{margin-top:14px;text-align:center;font-size:.8rem;color:#444}
+
+/* ---------------- MOBILE ---------------- */
+@media(max-width:720px){
+  body{padding:16px 10px 50px;font-size:16px}
+  .catena{padding:12px 12px 8px}
+  .riga>summary,.riga>.fissa{grid-template-columns:24px 1fr;gap:8px}
+  .cont{grid-column:2}
+  .tab{grid-column:2;justify-self:start;margin-top:6px}
+  .pannello{padding-left:0}
+  .compare{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  .compare .card.ok,.compare .arrow,.compare .card.ko{order:0}
+  .arrow{transform:rotate(90deg);height:22px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== CONSEGNA ===================== -->
+<div class="consegna">
+  <div class="t">📌 Risolvi l'equazione</div>
+  <div class="m sx">$\displaystyle \frac{\left(2x+1\right)^2}{8}-\frac{x\left(x+1\right)}{2}=\frac{x+3}{8}-\frac{x+2}{8}$</div>
+</div>
+
+<!-- ===================== CATENA ====================== -->
+<div class="catena">
+  <div class="k">Confronta con il tuo foglio</div>
+  <div class="sub">Scorri le righe fino alla prima che non coincide con la tua. Lì apri <b>Regola</b>.</div>
+
+  <div class="riga">
+    <div class="fissa">
+      <div class="n">1</div>
+      <div class="cont"><div class="f sx">$\displaystyle \frac{\left(2x+1\right)^2}{8}-\frac{x\left(x+1\right)}{2}=\frac{x+3}{8}-\frac{x+2}{8}$</div></div>
+      <div></div>
+    </div>
+  </div>
+
+  <details class="riga">
+    <summary>
+      <div class="n">2</div>
+      <div class="cont">
+        <div class="nota">Il mcm di $8$ e $2$ è $8$: moltiplico ogni termine per $8$.</div>
+        <div class="f sx">$\displaystyle 8\cdot\frac{\left(2x+1\right)^{2}}{8}-8\cdot\frac{x\left(x+1\right)}{2}=8\cdot\frac{x+3}{8}-8\cdot\frac{x+2}{8}$</div>
+      </div>
+      <span class="tab">Regola <span class="chev">▼</span></span>
+    </summary>
+    <div class="pannello">
+      <p class="mossa">$8$ è multiplo di $2$: il mcm è $8$. A destra si potevano anche sottrarre subito le due frazioni, che hanno lo stesso denominatore: stesso risultato. Molti libri scrivono prima ogni membro con il denominatore comune e poi lo tolgono: si arriva alla stessa riga. Anche il prodotto dei denominatori, $8\cdot 2=16$, andrebbe bene, con numeri più grandi.</p>
+      <div class="teoria">
+        <div class="nome">Togliere i denominatori</div>
+        <div class="frase">Le soluzioni non cambiano se si moltiplicano <strong>tutti e due i membri</strong> per lo stesso numero, purché non sia zero. Scegliendo il mcm dei denominatori ogni frazione si semplifica e i denominatori spariscono. Va moltiplicato <strong>ogni</strong> termine, anche quelli senza frazione.</div>
+        <div class="f sx">$\displaystyle \frac{A}{m}-\frac{B}{n}=C\ \to\ M\cdot\frac{A}{m}-M\cdot\frac{B}{n}=M\cdot C\qquad \left(M=\text{mcm}(m;n)\right)$</div>
+        <div class="ex">esempio: $\frac{y}{6}-1=\frac{y}{3}\ \to\ 6\cdot\frac{y}{6}-6\cdot 1=6\cdot\frac{y}{3}$</div>
+      </div>
+    </div>
+  </details>
+
+  <details class="riga">
+    <summary>
+      <div class="n">3</div>
+      <div class="cont">
+        <div class="nota">Semplifico ogni $8$ con il suo denominatore.</div>
+        <div class="f sx">$\displaystyle \cancel{8}\cdot\frac{\left(2x+1\right)^{2}}{\cancel{8}}-\overset{4}{\cancel{8}}\cdot\frac{x\left(x+1\right)}{\cancel{2}}=\cancel{8}\cdot\frac{x+3}{\cancel{8}}-\cancel{8}\cdot\frac{x+2}{\cancel{8}}$</div>
+      </div>
+      <span class="tab">Regola <span class="chev">▼</span></span>
+    </summary>
+    <div class="pannello">
+      <p class="mossa">Con l'$8$ sotto si semplificano del tutto, con il $2$ sotto l'$8$ diventa $4$. A destra il meno davanti a $\frac{x+2}{8}$ riguarda sia $x$ sia $2$: nella riga dopo i numeratori vanno fra parentesi.</p>
+      <div class="teoria">
+        <div class="nome">La linea di frazione fa da parentesi</div>
+        <div class="frase">La linea di frazione tiene insieme tutti i termini del numeratore, come una parentesi. Quando il denominatore si semplifica e la linea sparisce, il numeratore va scritto <strong>fra parentesi</strong>: così il numero o il meno che stava davanti alla frazione vale per tutti i suoi termini, non solo per il primo.</div>
+        <div class="f sx">$\displaystyle k\cdot m\cdot\frac{A+B}{m}=k\left(A+B\right)\qquad -m\cdot\frac{A-B}{m}=-\left(A-B\right)\qquad \left(m\neq 0\right)$</div>
+        <div class="ex">esempio: $-9\cdot\frac{y+7}{9}=-\left(y+7\right)$</div>
+      </div>
+      <div class="errore">
+        <div class="k">⚠️ Errore da non fare</div>
+        <div class="nome">Togliere la linea senza mettere la parentesi</div>
+        <div class="compare">
+          <div class="card ko"><div class="tag">▲ Così NO</div><div class="f sx">$\displaystyle -m\cdot\frac{A+B}{m}=-A+B$</div></div>
+          <div class="arrow">➜</div>
+          <div class="card ok"><div class="tag">✅ Così SÌ</div><div class="f sx">$\displaystyle -m\cdot\frac{A+B}{m}=-A-B$</div></div>
+        </div>
+        <div class="why-txt">La linea teneva insieme $A+B$: il meno vale per tutti e due.</div>
+      </div>
+    </div>
+  </details>
+
+  <div class="riga">
+    <div class="fissa">
+      <div class="n">4</div>
+      <div class="cont">
+        <div class="nota">Al posto delle linee di frazione, le parentesi.</div>
+        <div class="f sx">$\displaystyle \left(2x+1\right)^{2}-4x\left(x+1\right)=\left(x+3\right)-\left(x+2\right)$</div>
+      </div>
+      <div></div>
+    </div>
+  </div>
+
+  <details class="riga">
+    <summary>
+      <div class="n">5</div>
+      <div class="cont">
+        <div class="nota">Sviluppo il quadrato del binomio.</div>
+        <div class="f sx">$\displaystyle 4x^{2}+4x+1-4x\left(x+1\right)=\left(x+3\right)-\left(x+2\right)$</div>
+      </div>
+      <span class="tab">Regola <span class="chev">▼</span></span>
+    </summary>
+    <div class="pannello">
+      <p class="mossa">Il primo termine è $2x$: il suo quadrato è $4x^{2}$, con il $2$ al quadrato anche lui. Il doppio prodotto è $2\cdot 2x\cdot 1=4x$, l'ultimo $1^{2}=1$.</p>
+      <div class="teoria">
+        <div class="nome">Il quadrato di un binomio</div>
+        <div class="frase">Il quadrato di un binomio è il quadrato del primo termine, più il <strong>doppio prodotto</strong> del primo per il secondo, più il quadrato del secondo. Ogni termine si prende con il suo segno: il doppio prodotto viene negativo se i due termini hanno segni diversi, positivo se hanno lo stesso segno.</div>
+        <div class="f sx">$\displaystyle \left(A+B\right)^{2}=A^{2}+2AB+B^{2}$</div>
+        <div class="ex">esempio: $\left(3y+5\right)^{2}=9y^{2}+30y+25$</div>
+      </div>
+      <div class="errore">
+        <div class="k">⚠️ Errore da non fare</div>
+        <div class="nome">Dimenticare il doppio prodotto</div>
+        <div class="compare">
+          <div class="card ko"><div class="tag">▲ Così NO</div><div class="f sx">$\displaystyle \left(A+B\right)^{2}=A^{2}+B^{2}$</div></div>
+          <div class="arrow">➜</div>
+          <div class="card ok"><div class="tag">✅ Così SÌ</div><div class="f sx">$\displaystyle \left(A+B\right)^{2}=A^{2}+2AB+B^{2}$</div></div>
+        </div>
+        <div class="why-txt">Con $A=B=1$ verrebbe $2$ invece di $4$.</div>
+      </div>
+      <div class="errore">
+        <div class="k">⚠️ E nemmeno questo</div>
+        <div class="nome">Elevare al quadrato solo la lettera</div>
+        <div class="compare">
+          <div class="card ko"><div class="tag">▲ Così NO</div><div class="f sx">$\displaystyle \left(3a\right)^{2}=3a^{2}$</div></div>
+          <div class="arrow">➜</div>
+          <div class="card ok"><div class="tag">✅ Così SÌ</div><div class="f sx">$\displaystyle \left(3a\right)^{2}=9a^{2}$</div></div>
+        </div>
+        <div class="why-txt">Il quadrato vale per tutto il monomio: anche per il $3$.</div>
+      </div>
+    </div>
+  </details>
+
+  <details class="riga">
+    <summary>
+      <div class="n">6</div>
+      <div class="cont">
+        <div class="nota">A sinistra $-4x$ moltiplica tutti e due i termini.</div>
+        <div class="f sx">$\displaystyle 4x^{2}+4x+1-4x^{2}-4x=\left(x+3\right)-\left(x+2\right)$</div>
+      </div>
+      <span class="tab">Regola <span class="chev">▼</span></span>
+    </summary>
+    <div class="pannello">
+      <p class="mossa">$-4x\cdot x=-4x^{2}$: si moltiplicano i numeri e le lettere, e $x\cdot x$ diventa $x^{2}$. Poi $-4x\cdot 1=-4x$.</p>
+      <div class="teoria">
+        <div class="nome">Moltiplicare un monomio per un polinomio</div>
+        <div class="frase">Il monomio moltiplica <strong>tutti</strong> i termini del polinomio, uno per uno, e ogni termine entra nel prodotto con il suo segno; un termine negativo si può scrivere fra parentesi. È la proprietà distributiva, e vale anche con il monomio scritto dopo la parentesi.</div>
+        <div class="f sx">$\displaystyle A\left(B+C-D\right)=AB+AC-AD\qquad\left(B+C-D\right)A=BA+CA-DA$</div>
+        <div class="ex">esempio: $3y\left(y+5\right)=3y^{2}+15y$</div>
+      </div>
+      <div class="teoria">
+        <div class="nome">Prodotto di due monomi</div>
+        <div class="frase">Si moltiplicano i coefficienti fra loro e le lettere fra loro. Per ogni lettera uguale gli esponenti si <strong>sommano</strong>; una lettera che compare in un solo fattore si riscrive com'è.</div>
+        <div class="f sx">$\displaystyle 5a^{m}b\cdot 3a^{n}=\left(5\cdot 3\right)a^{m+n}b=15\,a^{m+n}b$</div>
+        <div class="ex">esempio: $4y\cdot 7y=28y^{2}$</div>
+      </div>
+      <div class="errore">
+        <div class="k">⚠️ Errore da non fare</div>
+        <div class="nome">Raddoppiare la lettera invece di elevarla al quadrato</div>
+        <div class="compare">
+          <div class="card ko"><div class="tag">▲ Così NO</div><div class="f sx">$\displaystyle a\cdot a=2a$</div></div>
+          <div class="arrow">➜</div>
+          <div class="card ok"><div class="tag">✅ Così SÌ</div><div class="f sx">$\displaystyle a\cdot a=a^{2}$</div></div>
+        </div>
+        <div class="why-txt">Con $a=3$: $a\cdot a$ fa $9$, $2a$ fa $6$.</div>
+      </div>
+    </div>
+  </details>
+
+  <details class="riga">
+    <summary>
+      <div class="n">7</div>
+      <div class="cont">
+        <div class="nota">A destra tolgo le parentesi: il meno cambia i segni.</div>
+        <div class="f sx">$\displaystyle 4x^{2}+4x+1-4x^{2}-4x=x+3-x-2$</div>
+      </div>
+      <span class="tab">Regola <span class="chev">▼</span></span>
+    </summary>
+    <div class="pannello">
+      <p class="mossa">Davanti a $\left(x+3\right)$ non c'è niente, e la parentesi si toglie e basta. Davanti a $\left(x+2\right)$ c'è il meno: $x$ diventa $-x$ e $2$ diventa $-2$.</p>
+      <div class="teoria">
+        <div class="nome">Il meno davanti alla parentesi</div>
+        <div class="frase">Quando davanti a una parentesi c'è il segno meno, togliendo la parentesi <strong>tutti</strong> i termini che stanno dentro cambiano segno: il più diventa meno e il meno diventa più. Con il più davanti, invece, non cambia niente.</div>
+        <div class="f sx">$\displaystyle -\left(P+Q\right)=-P-Q\qquad -\left(P-Q\right)=-P+Q\qquad -\left(-P\right)=+P$</div>
+        <div class="ex">esempio: $-\left(y+9\right)=-y-9$</div>
+      </div>
+    </div>
+  </details>
+
+  <div class="check">
+    <span>🚩 <b>Fermata di controllo.</b> Se qui hai</span>
+    <span class="v">$\displaystyle 4x^{2}+4x+1-4x^{2}-4x=x+3-x-2$</span>
+    <span>le frazioni e le parentesi non ci sono più: restano spostamenti e somme.</span>
+  </div>
+
+  <details class="riga">
+    <summary>
+      <div class="n">8</div>
+      <div class="cont">
+        <div class="nota">Le $x$ a sinistra, i numeri a destra: chi cambia membro cambia segno.</div>
+        <div class="f sx">$\displaystyle 4x^{2}-4x^{2}+4x-4x-x+x=3-2-1$</div>
+      </div>
+      <span class="tab">Regola <span class="chev">▼</span></span>
+    </summary>
+    <div class="pannello">
+      <p class="mossa">$x$ e $-x$ di destra passano a sinistra e diventano $-x$ e $+x$; $1$ passa a destra e diventa $-1$. Il $-4x^{2}$ resta a sinistra: lo si avvicina a $4x^{2}$.</p>
+      <div class="teoria">
+        <div class="nome">Spostare un termine nell'altro membro</div>
+        <div class="frase">Un termine si può spostare da un membro all'altro <strong>cambiandogli il segno</strong>: è come toglierlo da tutti e due i membri. Vale nelle equazioni e nelle disequazioni, dove il verso resta com'è. Così si isola l'incognita, oppure si porta tutto da una parte e si lascia zero dall'altra.</div>
+        <div class="f sx">$\displaystyle A+c=B\quad\Longleftrightarrow\quad A=B-c,\qquad A+c>B\quad\Longleftrightarrow\quad A>B-c$</div>
+        <div class="ex">esempio: $y+7=5\ \to\ y=5-7$</div>
+      </div>
+      <div class="errore">
+        <div class="k">⚠️ Errore da non fare</div>
+        <div class="nome">Spostare senza cambiare segno</div>
+        <div class="compare">
+          <div class="card ko"><div class="tag">▲ Così NO</div><div class="f sx">$\displaystyle x+a=b\ \to\ x=b+a$</div></div>
+          <div class="arrow">➜</div>
+          <div class="card ok"><div class="tag">✅ Così SÌ</div><div class="f sx">$\displaystyle x+a=b\ \to\ x=b-a$</div></div>
+        </div>
+        <div class="why-txt">Così a destra $a$ si aggiunge invece di togliersi: i due membri non sono più uguali.</div>
+      </div>
+    </div>
+  </details>
+
+  <details class="riga">
+    <summary>
+      <div class="n">9</div>
+      <div class="cont">
+        <div class="nota">Si annulla tutto: quadrati, $x$ e numeri.</div>
+        <div class="f sx">$\displaystyle 0x=0$</div>
+      </div>
+      <span class="tab">Regola <span class="chev">▼</span></span>
+    </summary>
+    <div class="pannello">
+      <p class="mossa">$4x^{2}$ e $-4x^{2}$ sono opposti: fanno zero e non si scrivono. Le $x$ si sommano: $4-4-1+1=0$, e si scrive $0x$ per vedere che cosa resta. A destra $3-2-1=0$.</p>
+      <div class="teoria">
+        <div class="nome">Due termini opposti si annullano</div>
+        <div class="frase">Un termine e il suo <strong>opposto</strong>, come $y$ e $-y$, insieme fanno zero. E lo zero in una somma non si scrive: restano solo gli altri termini.</div>
+        <div class="f sx">$\displaystyle A-A=0\qquad 0+B=B$</div>
+        <div class="ex">esempio: $8y-8y+3=0+3=3$</div>
+      </div>
+      <div class="teoria">
+        <div class="nome">Somma di monomi simili</div>
+        <div class="frase">Due monomi sono <strong>simili</strong> quando hanno la stessa parte letterale, con gli stessi esponenti. Per sommarli si sommano solo i <strong>coefficienti</strong>, e la parte letterale si riscrive uguale: non cambia e non si somma.</div>
+        <div class="f sx">$\displaystyle 4a^{m}+3a^{m}=\left(4+3\right)a^{m}=7a^{m}$</div>
+        <div class="ex">esempio: $7y-2y=5y$</div>
+      </div>
+      <div class="errore">
+        <div class="k">⚠️ Errore da non fare</div>
+        <div class="nome">Lasciare in piedi quello che si è annullato</div>
+        <div class="compare">
+          <div class="card ko"><div class="tag">▲ Così NO</div><div class="f sx">$\displaystyle 5a-5a=a$</div></div>
+          <div class="arrow">➜</div>
+          <div class="card ok"><div class="tag">✅ Così SÌ</div><div class="f sx">$\displaystyle 5a-5a=0a$</div></div>
+        </div>
+        <div class="why-txt">Zero volte una lettera: resta $0a$, cioè zero, non $a$.</div>
+      </div>
+    </div>
+  </details>
+
+  <details class="riga res">
+    <summary>
+      <div class="n">10</div>
+      <div class="cont">
+        <div class="nota">Ogni numero, moltiplicato per $0$, dà $0$.</div>
+        <div class="f sx">$\displaystyle \text{indeterminata}$</div>
+      </div>
+      <span class="tab">Regola <span class="chev">▼</span></span>
+    </summary>
+    <div class="pannello">
+      <p class="mossa">Qualunque valore si dia alla $x$, a sinistra viene $0$ e a destra c'è $0$: l'uguaglianza è sempre vera. Tutti i numeri sono soluzioni.</p>
+      <div class="teoria">
+        <div class="nome">L'equazione indeterminata</div>
+        <div class="frase">Se alla fine resta $0x=0$, <strong>ogni</strong> valore di $x$ va bene: zero per qualsiasi numero fa zero, e l'uguaglianza è sempre vera. L'equazione ha infinite soluzioni e si dice <strong>indeterminata</strong>.</div>
+        <div class="f sx">$\displaystyle 0x=0\ \to\ \text{indeterminata}$</div>
+        <div class="ex">esempio: $3y-3y=7-7\ \to\ 0y=0\ \to\ \text{indeterminata}$</div>
+      </div>
+      <div class="errore">
+        <div class="k">⚠️ Errore da non fare</div>
+        <div class="nome">Prendere solo lo zero come soluzione</div>
+        <div class="compare">
+          <div class="card ko"><div class="tag">▲ Così NO</div><div class="f sx">$\displaystyle 0x=0\ \to\ x=0$</div></div>
+          <div class="arrow">➜</div>
+          <div class="card ok"><div class="tag">✅ Così SÌ</div><div class="f sx">$\displaystyle 0x=0\ \to\ \text{indeterminata}$</div></div>
+        </div>
+        <div class="why-txt">Non solo lo zero: va bene ogni numero.</div>
+      </div>
+    </div>
+  </details>
+
+</div>
+
+<div class="dicitura">Materiale creato con il supporto dell'Intelligenza Artificiale</div>
+
+</body>
+</html>
