@@ -48,7 +48,7 @@ Passaggi: la mediana dei passaggi degli esercizi del bacino, livello per livello
 |---|---:|---|---|---|---:|---:|
 | DX3 — Numeri decimali e frazioni | 34 | 12 / 11 / 11 | 5 / 5 / 5 | 3 / 4 / 5 | 12 | 5 |
 | EQU2 — I principi delle equazioni | 19 | 6 / 7 / 6 | 6 / 7 / 6 | 4 / 5 / 7.5 | — | 3 |
-| EQU3 — Risolvere equazioni | 20 | 6 / 7 / 7 | 6 / 7 / 7 | 8 / 9 / 9 | — | 3 |
+| EQU3 — Risolvere equazioni | 21 | 7 / 7 / 7 | 7 / 7 / 7 | 8 / 9 / 9 | — | 3 |
 | F1 — Introduzione alle frazioni | 8 | 3 / 3 / 2 | 3 / 3 / 2 | 3 / 4 / 5 | 12 | 1 |
 | F2 — Frazioni e numeri misti | 88 | 30 / 29 / 29 | 5 / 5 / 5 | 2 / 3 / 5 | 12 | 8 |
 | FMDC1 — Fattorizzazione | 14 | 5 / 5 / 4 | 3 / 3 / 3 | 3 / 5 / 6 | 12 | 1 |
